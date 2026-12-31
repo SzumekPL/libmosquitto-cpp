@@ -1554,7 +1554,8 @@ void silentBroker()
     });
     std::thread greedy([] { // It sends without a pause, before and after DISCONNECT, and the handler is slow.
         // C reads as many packets in one mosquitto_loop() as there are unfinished messages of the two.
-        for (const auto& [unfinished, unfinishedOwn] : {std::pair{0, 0}, std::pair{1000, 0}, std::pair{0, 1000}}) {
+        const std::pair<int, int> cases[] = {{0, 0}, {1000, 0}, {0, 1000}}; // MSVC 19.52 refuses this list inside the for
+        for (const auto& [unfinished, unfinishedOwn] : cases) {
             Broker b([count = unfinished](Peer& p, int) {
                 p.packet();
                 std::string start = connack(false), flood;
